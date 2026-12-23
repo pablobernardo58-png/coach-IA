@@ -133,7 +133,7 @@ class Carrera{
   this.proyectar(c);
   const m=(c.off>0?p.der:p.izq)[c.idx]-1;
   if(Math.abs(c.off)>m){const sg=Math.sign(c.off),j=c.idx,nx=-p.tz[j]*sg,nz=p.tx[j]*sg,vn=(Math.sin(c.rumbo)*nx+Math.cos(c.rumbo)*nz)*c.v,ex=Math.abs(c.off)-m;
-   c.x-=nx*ex;c.z-=nz*ex;c.off=sg*m;if(vn>0){const tg=Math.atan2(p.tx[j],p.tz[j]),al=Math.cos(c.rumbo-tg)>=0?0:Math.PI;c.rumbo=tg+al-(-sg)*.03*(al?-1:1);c.h0=c.rumbo;c.r=0;c.v=Math.max(0,c.v-vn*1.1)*.985;if(vn>5){c.dano=Math.min(1,c.dano+vn/70);this.ev.push('golpe')}}}
+   c.x-=nx*ex;c.z-=nz*ex;c.off=sg*m;if(vn>0){const tg=Math.atan2(p.tx[j],p.tz[j]),al=Math.cos(c.rumbo-tg)>=0?0:Math.PI;c.rumbo=tg+al-(-sg)*.03*(al?-1:1);c.h0=c.rumbo;c.r=0;/* golpe: resta lo que pega de frente; roce sostenido: frena poco */c.v=Math.max(0,c.v-(vn>2.5?vn*1.1:vn*.12))*(vn>2.5?.985:1-Math.min(.001,vn*.0008));if(vn>5){c.dano=Math.min(1,c.dano+vn/70);this.ev.push('golpe')}}}
   // límites de pista: opcionales. En carrera, tres avisos y después 5 s por cada salida
   if(fuera&&Math.abs(c.off)>HW+2.2){if(!c.afuera&&this.o.pen&&!this.fin&&this.estado==='pista'){c.afuera=true;c.invalida=true;if(this.o.modo==='carrera'){c.avisos=(c.avisos||0)+1;if(c.avisos>3){c.penal=(c.penal||0)+5;this.ev.push('penal')}else this.ev.push('aviso')}else this.ev.push('anulada')}}else if(!fuera)c.afuera=false;
   if(this.o.sinDano)c.dano=0;
