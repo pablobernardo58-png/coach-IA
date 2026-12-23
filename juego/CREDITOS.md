@@ -1,0 +1,7 @@
+# Material de terceros
+
+Todo es de uso libre (CC0, dominio público). El resto del juego es original.
+
+- Cielos, pasto, arena, roca, grava y asfalto: Poly Haven (polyhaven.com). El nombre de cada pieza está en la primera línea de cada archivo de `rec/`.
+- Motor V8: Freesound, grabación 150337 (freesound.org/s/150337), recortada y llevada a vueltas constantes.
+- Motor gráfico: Three.js, licencia MIT.

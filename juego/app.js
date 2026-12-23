@@ -2,10 +2,10 @@
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),CLAVE='vertice-guardado-1';
 const tactil=matchMedia('(pointer:coarse)').matches,fmt=t=>t?`${Math.floor(t/60)}:${(t%60).toFixed(3).padStart(6,'0')}`:'–';
-const nuevoG=()=>({v:1,t:0,aj:{cal:tactil?1:2,freno:tactil,tc:true,abs:true,linea:true,autogas:false,pen:true,dano:true,vol:.8,motor:'v10',giro:'desliza',dir:true,radio:'voz',sens:1},rec:{},car:null});
+const nuevoG=()=>({v:1,t:0,aj:{cal:tactil?1:2,freno:tactil,tc:true,abs:true,linea:true,autogas:false,pen:true,dano:true,vol:.8,motor:'real',mr:1,giro:'desliza',dir:true,radio:'voz',sens:1},rec:{},car:null});
 let G=nuevoG(),db=null,docu=null;
 // ---------- guardado: navegador siempre; nube si la página la ofrece; código para copiar
-function sano(o){if(!o||typeof o!=='object'||o.v!==1||typeof o.aj!=='object')return null;const b=nuevoG();const g={...b,...o,aj:{...b.aj,...o.aj},rec:o.rec||{}};const c=g.car;if(c&&!(EQUIPOS[c.e]&&Array.isArray(c.riv)&&c.riv.length===15&&c.pts&&c.mej&&Array.isArray(c.niv)))g.car=null;return g}
+function sano(o){if(!o||typeof o!=='object'||o.v!==1||typeof o.aj!=='object')return null;const b=nuevoG();const g={...b,...o,aj:{...b.aj,...o.aj,...(o.aj.mr?{}:{motor:'real',mr:1})},rec:o.rec||{}};const c=g.car;if(c&&!(EQUIPOS[c.e]&&Array.isArray(c.riv)&&c.riv.length===15&&c.pts&&c.mej&&Array.isArray(c.niv)))g.car=null;return g}
 try{G=sano(JSON.parse(localStorage.getItem(CLAVE)))||G}catch(e){}
 let cola=null,sub=false;
 function guardar(){G.t=Date.now();const s=JSON.stringify(G);try{localStorage.setItem(CLAVE,s)}catch(e){}cola=s;subir()}
@@ -86,7 +86,7 @@ function finRapida(k){const o=k.fin,r=record(k),d=difs(o),pos=o.indexOf(k.yo)+1,
 // ---------- podio y repetición
 function podio(k,sigue){const t=k.fin.slice(0,3);mundo.podio(t.map(c=>({eq:EQUIPOS[c.e]})));ver(`<h2>Podio en ${k.p.def.n}</h2>${tabla(['','Piloto','Equipo'],t.map((x,i)=>({yo:x.yo,c:[i+1,esc(x.n),punto(x.e)+EQUIPOS[x.e].n]})))}<div class="f"><button class="p" id="po">Continuar</button><button id="pr">Ver repetición</button></div>`,false,'podio');clic('po',sigue);clic('pr',()=>repetir(k,()=>podio(k,sigue)))}
 let rp=null;const VR=[.25,.5,1,2,4];
-function repetir(k,volver){const g=k.gr;if(!g||g.tz.length<10)return;$('carga').hidden=false;menu.hidden=true;setTimeout(()=>{const v=g.abrir(k.yo.i);g.poner(g.ini);mundo.cargar(k.p,v.autos,g.ag[0],v.yo);mundo.vista=0;mundo.tv='fija';$('carga').hidden=true;$('rep').hidden=false;pant='repeticion';rp={g,v,t:g.ini,vel:2,on:true,volver,yo:k.yo.i,orden:k.fin};textoRep();iniAudio()},60)}
+function repetir(k,volver){const g=k.gr;if(!g||g.tz.length<10)return;$('carga').hidden=false;menu.hidden=true;setTimeout(async()=>{const R=await Rec.tema(k.p.def.tema,mundo.q);const v=g.abrir(k.yo.i);g.poner(g.ini);mundo.cargar(k.p,v.autos,g.ag[0],v.yo,R);mundo.vista=0;mundo.tv='fija';$('carga').hidden=true;$('rep').hidden=false;pant='repeticion';rp={g,v,t:g.ini,vel:2,on:true,volver,yo:k.yo.i,orden:k.fin};textoRep();iniAudio()},60)}
 function textoRep(){const c=rp.v.yo;$('rp').textContent=rp.on?'Pausar':'Seguir';$('rv').textContent=`Velocidad ${String(VR[rp.vel]).replace('.',',')}×`;$('rc').textContent={fija:'Cámara TV',orbita:'Cámara orbital','':'Cámara del auto'}[mundo.tv];$('rn').textContent=`${c.n} – ${EQUIPOS[c.e].n}`}
 function cerrarRep(){const v=rp.volver;rp=null;mundo.tv='';sonido(null);$('rep').hidden=true;v()}
 clic('rp',()=>{if(rp.t>=rp.g.fin)rp.t=rp.g.ini;rp.on=!rp.on;textoRep()});clic('ra',()=>rp.t=Math.max(rp.g.ini,rp.t-10));clic('rd',()=>rp.t=Math.min(rp.g.fin,rp.t+10));clic('rv',()=>{rp.vel=(rp.vel+1)%VR.length;textoRep()});clic('rc',()=>{mundo.tv={fija:'orbita',orbita:'','':'fija'}[mundo.tv];mundo.cr=rp.v.yo.h0;textoRep()});clic('rx',cerrarRep);
@@ -99,8 +99,8 @@ function cuadroRep(dt){const r=rp,g=r.g,f=r.on?VR[r.vel]:0;r.t=Math.min(g.fin,r.
 // ---------- sesión en pista
 let acu=0,finT=0,mt=0,mapaBase=null;
 function arrancar(o){$('carga').hidden=false;if(tactil){document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}iniAudio();
- setTimeout(()=>{const a=G.aj,p=pista(o.i),l=o.lista.map(x=>({...x}));const k=new Carrera(p,l,{i:o.i,modo:o.modo,vueltas:o.vueltas,agua:o.agua,metaAgua:o.meta??undefined,vueltaClima:o.meta!=null?o.vc:0,ritmo:o.ritmo||.9,ayudaFreno:a.freno,tc:a.tc,abs:a.abs,pen:a.pen,sinDano:!a.dano,ayudaDir:a.dir});Radio.modo=a.radio;Radio.nueva(k);k.gr=new Grabacion(k);k.retro=o.modo==='carrera'?3:99;cargarFantasma(o.i,o.modo);tel=[];
-  if(o.modo!=='carrera')k.yo.goma=o.agua>.4?'W':'S';k.ses=o;mundo.cargar(p,k.autos,k.agua,k.yo);mundo.vista=G.aj.vista||0;ca=k;pausa=false;acu=0;finT=0;pideG=0;pant='pista';menu.hidden=true;$('hud').hidden=false;$('tac').hidden=!tactil;document.body.classList.toggle('tactil',tactil);dibMapa(p);$('carga').hidden=true;msj(o.modo==='clasi'?'Dos vueltas para clasificar':o.modo==='libre'?'Pista libre':'')},60)}
+ setTimeout(async()=>{const a=G.aj,p=pista(o.i),R=await Rec.tema(CIRCUITOS[o.i].tema,mundo.q),l=o.lista.map(x=>({...x}));const k=new Carrera(p,l,{i:o.i,modo:o.modo,vueltas:o.vueltas,agua:o.agua,metaAgua:o.meta??undefined,vueltaClima:o.meta!=null?o.vc:0,ritmo:o.ritmo||.9,ayudaFreno:a.freno,tc:a.tc,abs:a.abs,pen:a.pen,sinDano:!a.dano,ayudaDir:a.dir});Radio.modo=a.radio;Radio.nueva(k);k.gr=new Grabacion(k);k.retro=o.modo==='carrera'?3:99;cargarFantasma(o.i,o.modo);tel=[];
+  if(o.modo!=='carrera')k.yo.goma=o.agua>.4?'W':'S';k.ses=o;mundo.cargar(p,k.autos,k.agua,k.yo,R);mundo.vista=G.aj.vista||0;ca=k;pausa=false;acu=0;finT=0;pideG=0;pant='pista';menu.hidden=true;$('hud').hidden=false;$('tac').hidden=!tactil;document.body.classList.toggle('tactil',tactil);dibMapa(p);$('carga').hidden=true;msj(o.modo==='clasi'?'Dos vueltas para clasificar':o.modo==='libre'?'Pista libre':'')},60)}
 function pausar(){if(!ca||finT||pausa)return;pausa=true;Radio.callar();sonido(null);const s=ca.ses;ver(`<h2>Pausa</h2><div class="f"><button class="p" id="s">Seguir</button><button id="a">Ajustes</button><button id="c">Controles</button><button id="r">Reiniciar sesión</button><button id="x">Abandonar sesión</button></div>${s.modo==='carrera'&&s.fin===finCarrera?'<p>Si abandonás ahora, la carrera queda pendiente y la podés correr de nuevo.</p>':''}`);const seg=()=>{pausa=false;menu.hidden=true;pant='pista'},vol=()=>{pausa=false;pausar()};
  clic('s',seg);clic('a',()=>ajustes(vol));clic('c',()=>controles(vol));clic('r',()=>{ca=null;arrancar(s)});clic('x',()=>{if(s.modo==='libre')record(ca);const v=s.volver||(s.fin===finRapida?inicio:central);ca=null;$('hud').hidden=true;v()})}
 let tm;function msj(t,ms=2200){const m=$('msj');m.textContent=t;m.style.opacity=t?1:0;clearTimeout(tm);tm=setTimeout(()=>m.style.opacity=0,ms)}
@@ -134,7 +134,7 @@ function leer(dt){let v=(te.KeyD||te.ArrowRight?1:0)-(te.KeyA||te.ArrowLeft?1:0)
  if(G.aj.autogas&&!f&&ca.estado==='pista')g=1;const r=(dir?10:(v&&Math.sign(v)===Math.sign(ct.vol||v)?mezcla(4.6,2.3,lim(ca.yo.v/75,0,1)):7))*G.aj.sens*dt;ct.vol+=lim(v-ct.vol,-r,r);ct.gas+=lim(g-ct.gas,-9*dt,6*dt);ct.fre+=lim(f-ct.fre,-12*dt,9*dt);ct.ers=e;return ct}
 
 // ---------- sonido (ver sonido.js)
-function iniAudio(){Sonido.vol=G.aj.vol;Sonido.tipo=MOTORES[G.aj.motor]?G.aj.motor:'v10';Sonido.iniciar(tactil)}
+function iniAudio(){Sonido.vol=G.aj.vol;Sonido.tipo=MOTORES[G.aj.motor]?G.aj.motor:'real';Sonido.iniciar(tactil)}
 for(const e of['pointerup','touchend','keydown','click'])addEventListener(e,iniAudio,{capture:true,passive:true});
 const bip=(f,d)=>Sonido.bip(f,d),estallido=(...a)=>Sonido.estallido(...a);
 function sonido(c,dt=.016,v=ca){if(!c)return Sonido.callar();Sonido.baja=Radio.hablando;Sonido.vol=G.aj.vol;const r=Sonido.cuadro(v,mundo.vista,dt);if(v.rep)return;if(r.pia)vibra(.25,.35,70);else if(c.des>.3)vibra(0,.4,70)}
