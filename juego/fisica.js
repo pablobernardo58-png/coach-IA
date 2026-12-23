@@ -63,7 +63,7 @@ class Carrera{
  avance(c){return c.vueltas*this.p.L+c.s}
  vuelta(c){ // cruza la meta
   c.vueltas++;if(c.vueltas>0){c.ultima=c.tv;if(!c.invalida&&(!c.mejor||c.tv<c.mejor)){c.mejor=c.tv;if(c.yo)this.ev.push('mejor')}if(c.yo)this.ev.push('vuelta')}
-  c.tv=0;c.invalida=false;
+  c.vInval=c.invalida;c.tv=0;c.invalida=false;
   if(this.o.modo==='carrera'){
    if(c.yo&&this.cambio&&c.vueltas===this.cambio){this.agua0=this.meta;this.ev.push(this.meta>.4?'lluvia':'seca')}
    if(c.vueltas>=this.o.vueltas&&!c.tf){c.tf=this.t;if(c.yo)this.terminar()}
@@ -71,6 +71,11 @@ class Carrera{
     if(q>=1&&(c.uso>.8&&q>=2||(a>.5&&c.goma!=='W')||(a<.2&&c.goma==='W')))c.pide=true}}
   else if(c.yo&&this.o.modo==='clasi'&&c.vueltas>=this.o.vueltas)this.terminar();
  }
+ // foto del estado para poder retroceder unos segundos
+ foto(){const f={t:this.t,agua:this.agua,agua0:this.agua0,autos:this.autos.map(c=>({...c}))};this.fotos=(this.fotos||[]).filter(x=>x.t<f.t);this.fotos.push(f);if(this.fotos.length>40)this.fotos.shift()}
+ retroceder(s=5){const f=this.fotos;if(!f||!f.length||this.fin||this.estado!=='pista')return false;let i=f.length-1;while(i>0&&this.t-f[i].t<s)i--;const q=f[i];this.t=q.t;this.agua=q.agua;this.agua0=q.agua0;this.autos.forEach((c,j)=>{for(const k in c)if(!(k in q.autos[j]))delete c[k];Object.assign(c,q.autos[j])});this.fotos=f.slice(0,i+1);this.ideal=this.p.perfil({...this.yo,mu:this.yo.mu*agarre(this.yo.goma,0,this.agua)});this.ordenar();return true}
+ // orden final: tiempo real o estimado, más penalizaciones
+ clasificar(){for(const c of this.autos)c.total=(c.tf||this.t+Math.max(0,this.o.vueltas*this.p.L-this.avance(c))/60)+(c.penal||0);this.orden.sort((a,b)=>a.total-b.total);this.fin=[...this.orden]}
  terminar(){if(this.fin)return;this.estado='fin';this.ordenar();this.fin=this.orden.map(c=>c)}
  ordenar(){this.orden.sort((a,b)=>(a.tf||b.tf)?((a.tf||1e9)-(b.tf||1e9)):this.avance(b)-this.avance(a))}
  desgaste(c,dt,carga){const vida=Math.max(2.2,this.o.vueltas*GOMAS[c.goma].v)*this.p.L*(c.goma==='W'&&this.agua<.3?.4:1);c.uso=Math.min(1,c.uso+c.v*dt/vida*(.7+.6*carga))}
@@ -117,7 +122,9 @@ class Carrera{
   const m=(c.off>0?p.der:p.izq)[c.idx]-1;
   if(Math.abs(c.off)>m){const sg=Math.sign(c.off),j=c.idx,nx=-p.tz[j]*sg,nz=p.tx[j]*sg,vn=(Math.sin(c.rumbo)*nx+Math.cos(c.rumbo)*nz)*c.v,ex=Math.abs(c.off)-m;
    c.x-=nx*ex;c.z-=nz*ex;c.off=sg*m;if(vn>0){const tg=Math.atan2(p.tx[j],p.tz[j]),al=Math.cos(c.rumbo-tg)>=0?0:Math.PI;c.rumbo=tg+al-(-sg)*.03*(al?-1:1);c.v=Math.max(0,c.v-vn*1.1)*.985;if(vn>5){c.dano=Math.min(1,c.dano+vn/70);this.ev.push('golpe')}}}
-  if(fuera&&Math.abs(c.off)>HW+2.2)c.invalida=true;
+  // límites de pista: opcionales. En carrera, tres avisos y después 5 s por cada salida
+  if(fuera&&Math.abs(c.off)>HW+2.2){if(!c.afuera&&this.o.pen&&!this.fin&&this.estado==='pista'){c.afuera=true;c.invalida=true;if(this.o.modo==='carrera'){c.avisos=(c.avisos||0)+1;if(c.avisos>3){c.penal=(c.penal||0)+5;this.ev.push('penal')}else this.ev.push('aviso')}else this.ev.push('anulada')}}else if(!fuera)c.afuera=false;
+  if(this.o.sinDano)c.dano=0;
   // ayuda si quedó trabado o en contramano
   const dir=Math.sin(c.rumbo)*p.tx[c.idx]+Math.cos(c.rumbo)*p.tz[c.idx];c.contra=dir<-.2&&c.v>3;c.trab=(Math.abs(c.v)<2&&gas>.5||c.contra)?(c.trab||0)+dt:0;if(c.trab>2.5)this.reponer(c);
  }

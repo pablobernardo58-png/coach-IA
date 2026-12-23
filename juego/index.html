@@ -37,19 +37,19 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:5px 8px;t
 #tac{inset:0}#tac>*{position:absolute;pointer-events:auto;touch-action:none}#tac button{background:#1d0612a8;border:2px solid #ffd9e066;font:800 20px var(--T);color:#fff;padding:0;border-radius:10px}#tac button.ap{background:var(--lima);color:var(--osc)}
 #vol{left:calc(12px + env(safe-area-inset-left));bottom:14px;width:min(38vw,300px);height:130px;border-radius:12px;background:#1d061280;border:2px solid #ffd9e040}#vol i{position:absolute;top:50%;left:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:var(--lima);opacity:.85}
 #bg{right:calc(12px + env(safe-area-inset-right));bottom:14px;width:92px;height:130px}#bf{right:calc(114px + env(safe-area-inset-right));bottom:14px;width:92px;height:96px}#be{right:calc(12px + env(safe-area-inset-right));bottom:154px;width:92px;height:52px}#bb{right:calc(114px + env(safe-area-inset-right));bottom:120px;width:92px;height:44px}
-#bc,#bp{width:52px;height:44px;top:12px;font-size:15px!important}#bc{left:calc(192px + env(safe-area-inset-left))}#bp{left:calc(252px + env(safe-area-inset-left))}
+#bc,#bp,#br{width:52px;height:44px;top:12px;font-size:15px!important}#bc{left:calc(192px + env(safe-area-inset-left))}#bp{left:calc(252px + env(safe-area-inset-left))}#br{left:calc(192px + env(safe-area-inset-left));top:62px}
 [hidden]{display:none!important}
 .tactil #tab{width:190px;padding:6px 10px;right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:10px}.tactil #vel{font-size:30px}.tactil #mar{font-size:38px;width:36px}.tactil #mapa{width:84px;height:84px;top:92px}
 #carga{position:fixed;inset:0;display:grid;place-content:center;background:var(--vino);font:800 34px var(--T);color:#fff}
-@media(max-height:480px){#lista .r{height:18px;font-size:13px}#lista{width:146px}#bc{left:calc(170px + env(safe-area-inset-left))}#bp{left:calc(230px + env(safe-area-inset-left))}.tactil #mapa{display:none}#menu .in{gap:10px}}
-@media(max-aspect-ratio:1/1){#menu .in{width:100%;justify-content:flex-end}#menu.solido .in{justify-content:flex-start}.tactil #tab{top:68px;left:12px;transform:none}#vol{width:44vw}#bg,#be{width:22vw}#bf,#bb{width:22vw;right:calc(22vw + 20px)}#lista{width:136px}#bc{left:158px}#bp{left:216px}}
+@media(max-height:480px){#lista .r{height:18px;font-size:13px}#lista{width:146px}#bc{left:calc(170px + env(safe-area-inset-left))}#bp{left:calc(230px + env(safe-area-inset-left))}#br{left:calc(170px + env(safe-area-inset-left))}.tactil #mapa{display:none}#menu .in{gap:10px}}
+@media(max-aspect-ratio:1/1){#menu .in{width:100%;justify-content:flex-end}#menu.solido .in{justify-content:flex-start}.tactil #tab{top:68px;left:12px;transform:none}#vol{width:44vw}#bg,#be{width:22vw}#bf,#bb{width:22vw;right:calc(22vw + 20px)}#lista{width:136px}#bc{left:158px}#bp{left:216px}#br{left:auto;right:12px;top:230px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" hidden><div id="lista"></div><div id="tiempos"></div><canvas id="mapa" width="260" height="260"></canvas>
 <div id="tab"><div id="rpm"></div><div id="vel"><span><span id="kmh">0</span><small>km/h</small></span><span id="mar">N</span><span id="gom" style="font-size:20px"></span></div>
 <div class="ba">Energía<div><i id="bE" style="background:var(--lima)"></i></div></div><div class="ba">Gomas<div><i id="bG" style="background:#5fd4ff"></i></div></div><div class="ba">Auto<div><i id="bD" style="background:#ff8fa8"></i></div></div></div>
 <div id="msj" role="status"></div>
-<div id="tac" hidden><div id="vol"><i></i></div><button id="bg">Gas</button><button id="bf">Freno</button><button id="be">Energía</button><button id="bb">Boxes</button><button id="bc">Cám</button><button id="bp">Pausa</button></div></div>
+<div id="tac" hidden><div id="vol"><i></i></div><button id="bg">Gas</button><button id="bf">Freno</button><button id="be">Energía</button><button id="bb">Boxes</button><button id="bc">Cám</button><button id="bp">Pausa</button><button id="br">−5 s</button></div></div>
 <main id="menu"></main><div id="carga">Armando el circuito…</div>
-<script src="three.min.js"></script><script src="datos.js"></script><script src="fisica.js"></script><script src="mundo.js"></script><script src="app.js"></script>
+<script src="three.min.js"></script><script src="datos.js"></script><script src="fisica.js"></script><script src="auto3d.js"></script><script src="mundo.js"></script><script src="app.js"></script>
 </body></html>
