@@ -108,33 +108,34 @@ class Carrera{
   let mot=gas*Math.min(c.pw*(1-.08*c.dano)*(c.usaErs?1.18:1)/Math.max(c.v,9),A);const trac=A*.62;let patina=0;
   if(mot>trac){if(this.o.tc)mot=trac;else{patina=(mot-trac)/A;mot=trac*.93}}
   const fr=fre*A*.95,lon=mot-fr,uso=Math.min(.97,Math.abs(lon)/A),latMax=A*Math.sqrt(1-uso*uso*(this.o.abs?.55:.95));
-  // dirección: a fondo pide un poco más de lo que da el agarre
-  const quiere=k.vol*Math.min(c.v/8.5,1.12*A/Math.max(c.v,6))*c.v,lat=lim(quiere,-latMax,latMax),exceso=Math.max(0,Math.abs(quiere)-latMax)/A;
-  c.des=lim(exceso*2+patina*2+(fuera?.4:0),0,1);
+  // dirección: el volante pide una curva; la trompa gira primero, las gomas toman ángulo y recién ahí cambia la trayectoria
+  const vb=Math.max(Math.abs(c.v),.1),quiere=k.vol*Math.min(vb/8.5,1.06*A/Math.max(vb,6))*vb,obj=lim(quiere,-latMax,latMax),exceso=Math.max(0,Math.abs(quiere)-latMax)/A;
+  const SM=.07,cg=A/SM,len=lim((vb-4)/6,0,1),der=(c.rumbo-c.h0)||0;let gr=obj/vb+(obj/cg-der)*(patina>.05?3:8);if(patina>.05)gr+=Math.sign(quiere)*patina*1.3;
+  c.r=(c.r||0)+(gr-(c.r||0))*Math.min(1,dt*15);const lat=mezcla(obj,lim(cg*der,-latMax,latMax),len);
+  c.des=lim(exceso*2.5+patina*2+Math.max(0,Math.abs(der)/SM-1)*1.2+(fuera?.4:0),0,1);
   const pend=(p.y[p.w(i+2)]-p.y[p.w(i-2)])/(4*p.ds);
-  c.v+=(lon-c.dr*(1-.32*c.reb)*c.v*c.v-(gas<.05?1.2:0)-exceso*7-(fuera?c.v*.16:0)-G*pend)*dt;
+  c.v+=(lon-c.dr*(1-.32*c.reb)*c.v*c.v-(gas<.05?1.2:0)-exceso*4-(fuera?c.v*.16:0)-G*pend)*dt;
   if(c.v<.4&&fre>.3){c.v=Math.max(-6,c.v-8*dt)}else if(c.v<0&&fre<.1)c.v=Math.min(0,c.v+10*dt);if(gas<.02&&fre<.02&&Math.abs(c.v)<.3)c.v=0;
-  c.giro=lat/Math.max(Math.abs(c.v),3)*(c.v<0?-1:1);c.rumbo-=c.giro*dt;
-  c.beta+=(lat/A*(.035+patina*.5)-c.beta)*Math.min(1,dt*6);c.h0=c.rumbo-c.beta;c.vol+=(k.vol-c.vol)*Math.min(1,dt*14);c.latG=lat/G;c.lonG=lon/G;
-  if(patina>.05)c.rumbo-=Math.sign(lat)*patina*.5*dt;
+  const sg0=c.v<0?-1:1;c.rumbo-=lat/Math.max(vb,2)*sg0*dt;c.h0=mezcla(c.rumbo,c.h0-c.r*sg0*dt,len);{const e=c.rumbo-c.h0,q=.32;if(Math.abs(e)>q)c.h0=c.rumbo-Math.sign(e)*q}
+  c.vol+=(k.vol-c.vol)*Math.min(1,dt*14);c.latG=lat/G;c.lonG=lon/G;
   c.x+=Math.sin(c.rumbo)*c.v*dt;c.z+=Math.cos(c.rumbo)*c.v*dt;this.desgaste(c,dt,Math.abs(lat)/A+exceso);
   this.proyectar(c);
   const m=(c.off>0?p.der:p.izq)[c.idx]-1;
   if(Math.abs(c.off)>m){const sg=Math.sign(c.off),j=c.idx,nx=-p.tz[j]*sg,nz=p.tx[j]*sg,vn=(Math.sin(c.rumbo)*nx+Math.cos(c.rumbo)*nz)*c.v,ex=Math.abs(c.off)-m;
-   c.x-=nx*ex;c.z-=nz*ex;c.off=sg*m;if(vn>0){const tg=Math.atan2(p.tx[j],p.tz[j]),al=Math.cos(c.rumbo-tg)>=0?0:Math.PI;c.rumbo=tg+al-(-sg)*.03*(al?-1:1);c.v=Math.max(0,c.v-vn*1.1)*.985;if(vn>5){c.dano=Math.min(1,c.dano+vn/70);this.ev.push('golpe')}}}
+   c.x-=nx*ex;c.z-=nz*ex;c.off=sg*m;if(vn>0){const tg=Math.atan2(p.tx[j],p.tz[j]),al=Math.cos(c.rumbo-tg)>=0?0:Math.PI;c.rumbo=tg+al-(-sg)*.03*(al?-1:1);c.h0=c.rumbo;c.r=0;c.v=Math.max(0,c.v-vn*1.1)*.985;if(vn>5){c.dano=Math.min(1,c.dano+vn/70);this.ev.push('golpe')}}}
   // límites de pista: opcionales. En carrera, tres avisos y después 5 s por cada salida
   if(fuera&&Math.abs(c.off)>HW+2.2){if(!c.afuera&&this.o.pen&&!this.fin&&this.estado==='pista'){c.afuera=true;c.invalida=true;if(this.o.modo==='carrera'){c.avisos=(c.avisos||0)+1;if(c.avisos>3){c.penal=(c.penal||0)+5;this.ev.push('penal')}else this.ev.push('aviso')}else this.ev.push('anulada')}}else if(!fuera)c.afuera=false;
   if(this.o.sinDano)c.dano=0;
   // ayuda si quedó trabado o en contramano
   const dir=Math.sin(c.rumbo)*p.tx[c.idx]+Math.cos(c.rumbo)*p.tz[c.idx];c.contra=dir<-.2&&c.v>3;c.trab=(Math.abs(c.v)<2&&gas>.5||c.contra)?(c.trab||0)+dt:0;if(c.trab>2.5)this.reponer(c);
  }
- reponer(c){c.off=lim(c.off,-3,3);this.ubicar(c);c.v=8;c.trab=0;c.beta=0}
+ reponer(c){c.off=lim(c.off,-3,3);this.ubicar(c);c.v=8;c.trab=0;c.r=0}
  proyectar(c){const p=this.p;let b=c.idx,m=1e9;for(let j=-8;j<=8;j++){const i=p.w(c.idx+j),d=(c.x-p.x[i])**2+(c.z-p.z[i])**2;if(d<m){m=d;b=i}}
   c.idx=b;const dx=c.x-p.x[b],dz=c.z-p.z[b],L=p.L;c.off=-dx*p.tz[b]+dz*p.tx[b];let s=b*p.ds+lim(dx*p.tx[b]+dz*p.tz[b],-p.ds,p.ds);if(s<0)s+=L;if(s>=L)s-=L;
   if(c.s>L*.75&&s<L*.25)this.vuelta(c);else if(c.s<L*.25&&s>L*.75){c.vueltas--;c.tv=0;c.invalida=true}
   c.s=s;c.y=p.muestra(p.y,s)}
  guia(c){ // volante que seguiría la línea de carrera
-  const p=this.p,d=6+Math.abs(c.v)*.32,i=p.w(c.idx+Math.round(d/p.ds)),dx=p.lx[i]-c.x,dz=p.lz[i]-c.z;let a=c.rumbo-Math.atan2(dx,dz);a=Math.atan2(Math.sin(a),Math.cos(a));
+  const p=this.p,d=6+Math.abs(c.v)*.32,i=p.w(c.idx+Math.round(d/p.ds)),dx=p.lx[i]-c.x,dz=p.lz[i]-c.z;let a=c.rumbo*.5+c.h0*.5-Math.atan2(dx,dz);a=Math.atan2(Math.sin(a),Math.cos(a));
   const A=c.mu*G+c.df*c.v*c.v;return 2*Math.sin(a)/Math.hypot(dx,dz)*c.v/Math.min(c.v/8.5+.01,1.12*A/Math.max(c.v,6))}
  ia(c,dt){
   if(this.estado==='fin'&&c.tf&&c.v<1)return;if(this.t<c.reac)return;c.tv+=dt;this.entraBox(c);if(c.box)return this.enBox(c,dt);

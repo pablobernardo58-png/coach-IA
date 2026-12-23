@@ -208,7 +208,7 @@ class Mundo{
   let cc=0;if(this.vista===0)for(const a of ca.autos)if(a!==yr){const d=Math.hypot(a.x-cam.position.x,a.z-cam.position.z);cc=Math.max(cc,lim(1-(d-2.5)/4.5,0,1))}this.alt=(this.alt||0)+(cc-(this.alt||0))*Math.min(1,dt*4);
   const at=this.atras?-1:1,f=[Math.sin(yo.h0),Math.cos(yo.h0)],vi=this.vista;this.sac=Math.max(0,this.sac-dt*2);const te=yo.v*yo.v*.0000022+this.sac*.12+(Math.abs(yo.off)>HW+1&&!yo.box?.03*Math.min(1,yo.v/20):0),R=()=>(Math.random()-.5)*te;
   const cas=vi===2;for(const m of this.au[yo.i].userData.casc)m.visible=!cas;
-  let dif=yo.rumbo-this.cr;dif=Math.atan2(Math.sin(dif),Math.cos(dif));this.cr+=dif*Math.min(1,dt*7);const ang=this.cr+(at<0?Math.PI:0),v=cam.aspect<1;
+  let dif=yo.rumbo*.45+yo.h0*.55-yo.vol*.035-this.cr;dif=Math.atan2(Math.sin(dif),Math.cos(dif));this.cr+=dif*(1-Math.exp(-dt*11));const ang=this.cr+(at<0?Math.PI:0),v=cam.aspect<1;
   if(vi===0){const D=5.6+yo.v*.012,a=[Math.sin(ang),Math.cos(ang)];cam.position.set(yo.x-a[0]*D+R(),yo.y+1.95+this.alt*.75+R(),yo.z-a[1]*D+R());cam.lookAt(yo.x+a[0]*5,yo.y+.85,yo.z+a[1]*5)}
   else{const y=vi===1?1.24:.88,z=vi===1?-.55:.06;cam.position.set(yo.x+f[0]*z+R()*.4,yo.y+y+R()*.4,yo.z+f[1]*z+R()*.4);const gi=yo.h0-yo.vol*(vi===2?.07:.03);cam.lookAt(cam.position.x+Math.sin(gi)*at*10,cam.position.y-(vi===1?.75:.35),cam.position.z+Math.cos(gi)*at*10)}
   cam.fov=(v?78:vi===2?68:58)+yo.v*.13+(yo.usaErs?3:0);cam.updateProjectionMatrix();
