@@ -28,7 +28,7 @@ const Sonido={ac:null,o:null,vol:.8,tipo:'v10',mudo:null,rpm:0,mr:1,carga:0,cort
   // el motor pasa por un filtro según la cámara y un rebote corto contra muros y tribunas
   const fil=ac.createBiquadFilter();fil.type='lowpass';fil.frequency.value=9000;const en=G(1,fil);fil.connect(m);const L=ac.sampleRate*.55|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.exp(-i/L*7)*(i<ac.sampleRate*.018?0:1)}const co=ac.createConvolver();co.buffer=ir;const hu=G(.28,m);fil.connect(co);co.connect(hu);
   const tu=ac.createOscillator(),tg=G(0,m);tu.connect(tg);tu.start();const pa=ac.createStereoPanner?ac.createStereoPanner():G(1);pa.connect(m);
-  this.o={m,cp,nb,en,fil,tu,tg,pa,vi:ru(620,.5,'bandpass'),go:ru(1050,6,'bandpass'),gl:ru(130,1,'lowpass'),pi:ru(88,4,'bandpass'),tipo:'',fu:[]}},
+  this.o={m,cp,nb,en,fil,tu,tg,pa,vi:ru(620,.5,'bandpass'),go:ru(1050,6,'bandpass'),gl:ru(130,1,'lowpass'),pi:ru(88,4,'bandpass'),llu:ru(3400,.5,'highpass'),pub:ru(760,.9,'bandpass'),tipo:'',fu:[]}},
  motor(){const o=this.o,ac=this.ac,M=MOTORES[this.tipo]||MOTORES.v10;for(const f of o.fu){f.s.stop();f.g.disconnect()}o.fu=[];o.tipo=this.tipo;
   const pon=(r,c,d)=>{const x=tomaMotor(M,r,c,ac.sampleRate),b=ac.createBuffer(1,x.length,ac.sampleRate);b.copyToChannel(x,0);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(d);s.start();return{s,g,r,c}};
   for(const r of M.tomas)for(const c of[1,0])o.fu.push(pon(r,c,o.en));o.fu.push(o.ri=pon(M.tomas[2],1,o.pa))},
@@ -39,11 +39,11 @@ const Sonido={ac:null,o:null,vol:.8,tipo:'v10',mudo:null,rpm:0,mr:1,carga:0,cort
  regimen(rpm,carga,vol){const o=this.o,t=this.ac.currentTime,T=MOTORES[o.tipo].tomas;let i=0;while(i<T.length-2&&rpm>T[i+1])i++;const x=lim((rpm-T[i])/(T[i+1]-T[i]),0,1);
   for(const f of o.fu){if(f===o.ri)continue;const j=T.indexOf(f.r),p=j===i?Math.cos(x*Math.PI/2):j===i+1?Math.sin(x*Math.PI/2):0,k=f.c?Math.sqrt(carga):Math.sqrt(1-carga)*.6;f.s.playbackRate.setTargetAtTime(rpm/f.r,t,.012);f.g.gain.setTargetAtTime(p*k*vol,t,.018)}},
  cuadro(ca,vista,dt){const o=this.o;if(!o)return{};const c=ca.yo,ac=this.ac,t=ac.currentTime,M=MOTORES[o.tipo],[m,q]=marcha(c),S=(p,v,k=.05)=>p.setTargetAtTime(v,t,k);
-  S(o.m.gain,.95*this.vol);
+  S(o.m.gain,.95*this.vol*(this.baja?.55:1)*(ca.gan??1),.08);S(o.llu.gain,ca.agua*.3,.3);S(o.pub.gain,ca.rep?0:.1*lim(1-Math.min(c.s,ca.p.L-c.s)/170,0,1)*lim(1.4-c.v/70,.35,1),.25);
   let ob=ca.estado==='luces'?.36+c.gas*.5+(c.gas>.9?Math.sin(t*70)*.03:0):lim(c.v<14?Math.max(q,.34+c.gas*.32):q,.3,1);ob*=M.max;
   if(m!==this.mr){if(c.v>12){if(m>this.mr){this.corte=.055;this.estallido(1500,.34,.07,'bandpass',.8)}else{this.rpm*=1.07;this.golpe=.12;this.estallido(500,.24,.08,'bandpass')}}this.mr=m}
   this.rpm=(this.rpm||ob)+(ob-(this.rpm||ob))*Math.min(1,dt*(ca.estado==='luces'?9:26));this.corte=Math.max(0,this.corte-dt);this.golpe=Math.max(0,(this.golpe||0)-dt);
-  const g=this.golpe>0?.7:c.gas;this.carga+=(g-this.carga)*Math.min(1,dt*18);const fz=this.corte>0?.18:.62+.38*this.carga;this.regimen(this.rpm*(1+Math.sin(t*41)*.0025),lim(this.carga,0,1),fz*(.7+.3*this.rpm/M.max));
+  const g=this.golpe>0?.7:c.gas;this.carga+=(g-this.carga)*Math.min(1,dt*18);const fz=this.corte>0?.18:.62+.38*this.carga;this.regimen(this.rpm*(ca.dop||1)*(1+Math.sin(t*41)*.0025),lim(this.carga,0,1),fz*(.7+.3*this.rpm/M.max));
   if(this.carga<.35&&c.gas<.1&&this.rpm>M.max*.62&&Math.random()<dt*9)this.estallido(700+Math.random()*900,.22+Math.random()*.2,.05,'bandpass',1.5);
   S(o.fil.frequency,vista===0?8500:vista===1?13000:5600);S(o.tu.frequency,o.tipo==='v6'?3500+this.rpm*.45:5200+this.rpm*.2,.09);S(o.tg.gain,o.tipo==='v6'?.02*this.carga:0,.1);
   const s=ca.agua>.5,ao=Math.abs(c.off),pia=ao>HW-.4&&ao<HW+1.3&&!c.box&&c.v>8;S(o.vi.gain,Math.min(.42,c.v*c.v*.00005),.1);S(o.go.gain,!s&&c.des>.3&&c.v>10?Math.min(.34,(c.des-.2)*.5):0,.06);S(o.gl.gain,ao>HW+1.2&&!c.box&&c.v>5?1.1:0,.03);S(o.pi.gain,pia?1.7:0,.02);

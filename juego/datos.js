@@ -8,7 +8,7 @@ const PILOTOS=[['Ilan Verhoef',.97],['Teo Marchetti',.93],['Sorin Dalca',.95],['
  ['Rafa Quintela',.87],['Emil Novotny',.83],['Dario Fonseca',.84],['Lucas Abreu',.79],['Noah Kessler',.80],['Amir Haddad',.76],
  ['Tomás Iriarte',.78],['Felix Aubert',.72],['Joaquín Roldán',.74],['Pavel Sokol',.70]].map(([n,h],i)=>({n,h,e:i>>1}));
 const PUNTOS=[20,16,13,11,9,7,5,4,2,1];
-const GOMAS={S:{n:'Blanda',g:1.035,v:.6,c:'#ff4d4d'},M:{n:'Media',g:1,v:.95,c:'#ffd23d'},H:{n:'Dura',g:.97,v:1.5,c:'#f2f2f2'},W:{n:'Lluvia',g:.9,v:1.2,c:'#3d9bff'}};
+const GOMAS={S:{n:'Blanda',g:1.05,v:.85,c:'#ff4d4d'},M:{n:'Media',g:1.012,v:1.8,c:'#ffd23d'},H:{n:'Dura',g:1,v:2.3,c:'#f2f2f2'},W:{n:'Lluvia',g:.9,v:1.9,c:'#3d9bff'}};
 const DIFICULTAD=[{n:'Amateur',p:.80},{n:'Semi pro',p:.87},{n:'Profesional',p:.925},{n:'Élite',p:.965},{n:'Adaptable',p:.88}];
 const MEJORAS=[{k:'motor',n:'Motor',d:'Más velocidad en recta'},{k:'aero',n:'Aerodinámica',d:'Más agarre en curva rápida'},{k:'chasis',n:'Chasis',d:'Más agarre en curva lenta'},{k:'boxes',n:'Boxes',d:'Paradas más cortas'}];
 // pts: [x, z, altura]. El primer punto es la línea de largada, en plena recta.

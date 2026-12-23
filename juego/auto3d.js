@@ -97,3 +97,16 @@ function crearAuto(eq,yo,goma='M',nro=0,det=2){const g=geometriaAuto(det),o=new 
  o.userData={cu,ru,luz,mb,vo,casc:cs};return o}
 // cuerpo del volante: rectángulo redondeado con bisel
 function C3(w,h){const s=new THREE.Shape(),r=.028,a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);return new THREE.ExtrudeGeometry(s,{depth:.018,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2}).translate(0,0,-.009)}
+
+// Versión lejana: junta los vértices cercanos y une todo el auto en una sola malla con color por vértice
+function reducir(g,c){if(g.index)g=g.toNonIndexed();const P=g.attributes.position,N=g.attributes.normal,m=new Map(),cl=[];
+ for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map((v,j)=>Math.round(v/(j===2?c*1.7:c))).join();let q=m.get(k);if(!q)m.set(k,q={k,x:0,y:0,z:0,n:0});q.x+=P.getX(i);q.y+=P.getY(i);q.z+=P.getZ(i);q.n++;cl.push(q)}
+ const p=[],n=[],vis=new Set(),a=new THREE.Vector3(),b=new THREE.Vector3(),d=new THREE.Vector3(),nn=new THREE.Vector3();
+ for(let i=0;i<cl.length;i+=3){const t=[cl[i],cl[i+1],cl[i+2]];if(t[0]===t[1]||t[1]===t[2]||t[0]===t[2])continue;const k=t.map(q=>q.k).sort().join('|');if(vis.has(k))continue;vis.add(k);const [A,B,C]=t.map((q,j)=>[a,b,d][j].set(q.x/q.n,q.y/q.n,q.z/q.n));nn.copy(B).sub(A).cross(C.clone().sub(A));if(nn.lengthSq()<1e-9)continue;nn.normalize();
+  for(const [j,V] of[A,B,C].entries()){p.push(V.x,V.y,V.z);const u=new THREE.Vector3(N.getX(i+j),N.getY(i+j),N.getZ(i+j));u.lerp(nn,.35).normalize();n.push(u.x,u.y,u.z)}}
+ return{p,n}}
+function autoLejano(eq,nro,goma){const g=geometriaAuto(1);if(!g.lejos){const r=(k,geo,c)=>({k,...reducir(geo,c)}),ru=(d,x,z)=>[0,1].map(j=>r(j?'#3b3d44':'#1a1a1c',(d?g.rd:g.rt)[j].clone().translate(x,.35,z),j?.17:.13));
+  _lejos=[r('c',g.pint,.11),r('a',g.ac,.13),r('#1b1c20',g.carb,.15),r('#060607',g.neg,.16),r('h',g.casq,.09),r('#1a0f26',g.vis,.1),r('#ff1a1a',g.luz,.03),...ru(1,-.79,1.72),...ru(1,.79,1.72),...ru(0,-.765,-1.6),...ru(0,.765,-1.6)];g.lejos=new THREE.BufferGeometry();g.lejos.setAttribute('position',new THREE.Float32BufferAttribute(_lejos.flatMap(x=>x.p),3));g.lejos.setAttribute('normal',new THREE.Float32BufferAttribute(_lejos.flatMap(x=>x.n),3))}
+ const o=new THREE.BufferGeometry();o.setAttribute('position',g.lejos.attributes.position.clone());o.setAttribute('normal',g.lejos.attributes.normal.clone());const co=[],q=new THREE.Color();for(const x of _lejos){q.set(x.k==='c'?eq.c:x.k==='a'?eq.a:x.k==='h'?(nro%2?eq.a:'#ffffff'):x.k);for(let i=0;i<x.p.length;i+=3)co.push(q.r,q.g,q.b)}o.setAttribute('color',new THREE.Float32BufferAttribute(co,3));
+ const m=new THREE.Mesh(o,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.25,side:2}));m.castShadow=true;return m}
+let _lejos;
