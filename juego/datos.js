@@ -1,9 +1,9 @@
 // Datos del mundo: todo es ficticio y original.
 const EQUIPOS=[
- {n:'Boreal',c:'#0fb5a6',a:'#f4f1e6',nivel:.96},{n:'Quasar',c:'#5a2ee6',a:'#ffcf33',nivel:.93},
- {n:'Tramontana',c:'#e8481c',a:'#1d1d26',nivel:.88},{n:'Yunque',c:'#c9ccd1',a:'#d4145a',nivel:.80},
- {n:'Meridiano',c:'#1656c9',a:'#ff8f1f',nivel:.70},{n:'Lapacho',c:'#e0489b',a:'#ffffff',nivel:.58},
- {n:'Halcón Gris',c:'#4b545c',a:'#c8f03c',nivel:.46},{n:'Pampero',c:'#7cc4ee',a:'#17325c',nivel:.36}];
+ {n:'Boreal',c:'#ff6c00',a:'#17181c',nivel:.96},{n:'Quasar',c:'#182a68',a:'#ff2b3a',nivel:.93},
+ {n:'Tramontana',c:'#d80a1e',a:'#f7f3e8',nivel:.88},{n:'Yunque',c:'#bcc3c8',a:'#00c8b4',nivel:.80},
+ {n:'Meridiano',c:'#1a6be0',a:'#0b1a3f',nivel:.70},{n:'Lapacho',c:'#ff7fb8',a:'#0f5fd6',nivel:.58},
+ {n:'Halcón Gris',c:'#eceef0',a:'#d3122a',nivel:.46},{n:'Pampero',c:'#04604f',a:'#cfe000',nivel:.36}];
 const PILOTOS=[['Ilan Verhoef',.97],['Teo Marchetti',.93],['Sorin Dalca',.95],['Kenji Arakida',.90],['Bruno Salvatierra',.91],['Oskar Lindqvist',.86],
  ['Rafa Quintela',.87],['Emil Novotny',.83],['Dario Fonseca',.84],['Lucas Abreu',.79],['Noah Kessler',.80],['Amir Haddad',.76],
  ['Tomás Iriarte',.78],['Felix Aubert',.72],['Joaquín Roldán',.74],['Pavel Sokol',.70]].map(([n,h],i)=>({n,h,e:i>>1}));

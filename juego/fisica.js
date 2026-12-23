@@ -108,7 +108,9 @@ class Carrera{
   const i=c.idx,fuera=Math.abs(c.off)>HW+1.1&&!(c.off>HW+3&&c.off<HW+11&&(c.s<PIT0||c.s>p.L-PIT0));
   c.reb=this.rebufo(c);const kk=p.lk[i],g=agarre(c.goma,c.uso,this.agua)*(fuera?.5:1)*(Math.abs(kk)>.006?1-.04*c.reb:1),A=c.mu*G*g+c.df*(1-.3*c.dano)*g*c.v*c.v;
   let gas=k.gas,fre=k.fre;const va=p.muestra(this.ideal,(c.s+c.v*.12)%p.L);
-  if(this.o.ayudaFreno&&c.v>va*.97){gas=0;fre=Math.max(fre,lim((c.v-va*.97)/4,0,1))}
+  // freno asistido: frena solo antes de la curva. Adentro y a la salida respeta el pie: dosifica el gas pero nunca lo corta
+  if(this.o.ayudaFreno){const vb=p.muestra(this.ideal,(c.s+c.v*.45)%p.L),entra=vb<va*.985,w=lim(this.agua,0,1),lim0=va*(entra?.96-.01*w:.98-.02*w),ma=va*(.05+.01*w);
+   if(c.v>lim0){const e=c.v-lim0;if(entra||e>ma){gas=0;fre=Math.max(fre,lim(e/4,0,1))}else gas*=mezcla(1,.45,lim(e/ma,0,1))}}
   c.gas=gas;c.fre=fre;
   c.usaErs=k.ers&&c.ers>0&&gas>.5;if(c.usaErs)c.ers=Math.max(0,c.ers-dt/14);else c.ers=Math.min(1,c.ers+dt*(fre>.2&&c.v>15?.09:.012));
   let mot=gas*Math.min(c.pw*(1-.08*c.dano)*(c.usaErs?1.18:1)/Math.max(c.v,9),A);const trac=A*.62;let patina=0;
