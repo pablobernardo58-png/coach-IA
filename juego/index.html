@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Vértice</title>
+<meta name="claude:search" content="Vértice, juego original de carreras de monoplazas en 3D para notebook y celular. Modo carrera con equipos ficticios, mejoras, contratos, clasificación, boxes, desgaste de gomas, lluvia y guardado. Fondo bordó con acentos lima. Simulador de carreras, racing game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--vino:#3a0d24;--osc:#1d0612;--rosa:#ffd9e0;--lima:#e6ff3a;--T:"Saira Condensed","Arial Narrow",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--vino);color:var(--rosa);font:16px/1.45 Saira,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%}
+button,select,input,textarea{font:600 16px Saira,system-ui,sans-serif;color:inherit}
+button{cursor:pointer;border:0;border-radius:4px;min-height:44px;padding:8px 18px;background:#ffd9e01f}
+button:hover{background:#ffd9e036}:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
+button.p{background:var(--lima);color:var(--osc);font:800 22px var(--T);padding:10px 28px}button.p:hover{background:#f1ff86}button:disabled{opacity:.4;cursor:default}
+select,input,textarea{background:#1d0612cc;border:1px solid #ffd9e055;border-radius:4px;min-height:44px;padding:8px 12px;width:100%;user-select:text;-webkit-user-select:text}
+#menu{position:fixed;inset:0;overflow:auto;touch-action:pan-y;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+#menu .in{width:min(600px,50vw);min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px}
+#menu.solido{background:#2b091af2}#menu.solido .in{width:min(1100px,100%);margin:auto;justify-content:flex-start}
+h1{font:800 clamp(52px,9vw,104px)/.9 var(--T);margin:0;color:#fff}h2{font:800 clamp(32px,5vw,48px)/1 var(--T);margin:0;color:#fff}h3{font:700 22px/1.1 var(--T);margin:0;color:#fff}p{margin:0;max-width:62ch}
+.f{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.g{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+label{display:grid;gap:4px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #ffd9e01f;font-variant-numeric:tabular-nums}th{font-weight:600;opacity:.75}td:last-child,th:last-child{text-align:right}tr.yo{background:var(--lima);color:var(--osc);font-weight:600}
+.pt{display:inline-block;width:8px;height:18px;border-radius:2px;margin-right:8px;vertical-align:-3px}
+.eq{display:grid;gap:8px}.eq button,.op button{text-align:left}.on{background:var(--lima)!important;color:var(--osc)}
+.niv{display:flex;gap:3px;margin:6px 0}.niv i{flex:1;height:8px;background:#ffd9e026;border-radius:1px}.niv i.s{background:var(--lima)}
+.op{display:flex;gap:8px;flex-wrap:wrap}svg.map path{fill:none;stroke:#fff;stroke-width:16;stroke-linejoin:round}svg.map{width:100%;max-height:230px}
+#hud{position:fixed;inset:0;pointer-events:none;font-family:var(--T);color:#fff;text-shadow:0 1px 3px #000a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud>*{position:absolute}#lista{left:calc(14px + env(safe-area-inset-left));top:12px;width:168px;background:#1d0612b8;border-radius:4px;overflow:hidden;font:700 15px/1 var(--T);text-shadow:none}
+#lista .r{display:flex;align-items:center;gap:6px;height:21px;padding:0 8px}#lista .r b{width:18px}#lista .r span{flex:1;overflow:hidden;white-space:nowrap}#lista .r.yo{background:var(--lima);color:var(--osc)}#lista .cab{height:32px;font-size:20px;background:var(--vino)}
+#tiempos{right:calc(14px + env(safe-area-inset-right));top:12px;text-align:right;font:700 17px/1.3 var(--T);font-variant-numeric:tabular-nums}#tiempos big{font-size:32px;line-height:1}
+#mapa{right:calc(14px + env(safe-area-inset-right));top:112px;width:130px;height:130px}
+#tab{right:calc(14px + env(safe-area-inset-right));bottom:14px;width:270px;text-align:center;background:#1d0612c9;border-radius:6px;padding:8px 14px}
+#rpm{display:flex;gap:3px;margin-bottom:4px}#rpm i{flex:1;height:9px;border-radius:2px;background:#ffffff22}
+#vel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font:800 40px/1 var(--T);font-variant-numeric:tabular-nums}#vel small{font:600 14px var(--T);display:block}#mar{font-size:52px;color:var(--lima);width:52px}
+.ba{display:grid;grid-template-columns:52px 1fr;align-items:center;font:600 14px/1.2 var(--T);gap:6px;text-align:left}.ba div{height:7px;background:#ffffff26;border-radius:2px;overflow:hidden}.ba i{display:block;height:100%;transform-origin:left}
+#msj{left:0;right:0;top:27%;text-align:center;font:800 clamp(30px,5vw,54px)/1 var(--T);transition:opacity .3s;opacity:0}
+#tac{inset:0}#tac>*{position:absolute;pointer-events:auto;touch-action:none}#tac button{background:#1d0612a8;border:2px solid #ffd9e066;font:800 20px var(--T);color:#fff;padding:0;border-radius:10px}#tac button.ap{background:var(--lima);color:var(--osc)}
+#vol{left:calc(12px + env(safe-area-inset-left));bottom:14px;width:min(38vw,300px);height:130px;border-radius:12px;background:#1d061280;border:2px solid #ffd9e040}#vol i{position:absolute;top:50%;left:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:var(--lima);opacity:.85}
+#bg{right:calc(12px + env(safe-area-inset-right));bottom:14px;width:92px;height:130px}#bf{right:calc(114px + env(safe-area-inset-right));bottom:14px;width:92px;height:96px}#be{right:calc(12px + env(safe-area-inset-right));bottom:154px;width:92px;height:52px}#bb{right:calc(114px + env(safe-area-inset-right));bottom:120px;width:92px;height:44px}
+#bc,#bp{width:52px;height:44px;top:12px;font-size:15px!important}#bc{left:calc(192px + env(safe-area-inset-left))}#bp{left:calc(252px + env(safe-area-inset-left))}
+[hidden]{display:none!important}
+.tactil #tab{width:190px;padding:6px 10px;right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:10px}.tactil #vel{font-size:30px}.tactil #mar{font-size:38px;width:36px}.tactil #mapa{width:84px;height:84px;top:92px}
+#carga{position:fixed;inset:0;display:grid;place-content:center;background:var(--vino);font:800 34px var(--T);color:#fff}
+@media(max-height:480px){#lista .r{height:18px;font-size:13px}#lista{width:146px}#bc{left:calc(170px + env(safe-area-inset-left))}#bp{left:calc(230px + env(safe-area-inset-left))}.tactil #mapa{display:none}#menu .in{gap:10px}}
+@media(max-aspect-ratio:1/1){#menu .in{width:100%;justify-content:flex-end}#menu.solido .in{justify-content:flex-start}.tactil #tab{top:68px;left:12px;transform:none}#vol{width:44vw}#bg,#be{width:22vw}#bf,#bb{width:22vw;right:calc(22vw + 20px)}#lista{width:136px}#bc{left:158px}#bp{left:216px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" hidden><div id="lista"></div><div id="tiempos"></div><canvas id="mapa" width="260" height="260"></canvas>
+<div id="tab"><div id="rpm"></div><div id="vel"><span><span id="kmh">0</span><small>km/h</small></span><span id="mar">N</span><span id="gom" style="font-size:20px"></span></div>
+<div class="ba">Energía<div><i id="bE" style="background:var(--lima)"></i></div></div><div class="ba">Gomas<div><i id="bG" style="background:#5fd4ff"></i></div></div><div class="ba">Auto<div><i id="bD" style="background:#ff8fa8"></i></div></div></div>
+<div id="msj" role="status"></div>
+<div id="tac" hidden><div id="vol"><i></i></div><button id="bg">Gas</button><button id="bf">Freno</button><button id="be">Energía</button><button id="bb">Boxes</button><button id="bc">Cám</button><button id="bp">Pausa</button></div></div>
+<main id="menu"></main><div id="carga">Armando el circuito…</div>
+<script src="three.min.js"></script><script src="datos.js"></script><script src="fisica.js"></script><script src="mundo.js"></script><script src="app.js"></script>
+</body></html>
