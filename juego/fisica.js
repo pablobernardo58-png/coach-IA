@@ -144,12 +144,12 @@ class Carrera{
   const reb=this.rebufo(c),mot=Math.min((c.mu*G+c.df*c.v*c.v)*.62,c.pw/Math.max(c.v,9))-c.dr*(1-.3*reb)*c.v*c.v;
   const v0=c.v,vm=vt*(1+.02*reb);c.v=lim(vm,Math.max(0,c.v-46*dt),c.v+Math.max(0,mot)*dt);c.fre=c.v<v0-.05*dt*100?1:0;c.gas=c.fre?0:1;
   c.s+=c.v*dt/(1-lim(p.k[c.idx]*c.off,-.3,.3));this.desgaste(c,dt,.4);if(c.s>=L){c.s-=L;this.vuelta(c)}
-  this.ubicar(c);const j=c.idx;c.vol=lim(p.lk[j]*30,-1,1);c.h0=c.rumbo-Math.atan2(lat,Math.max(c.v,8));
+  this.ubicar(c);const j=c.idx;c.vol=lim(p.lk[j]*30,-1,1);c.ls=(c.ls||0)+(lat-(c.ls||0))*Math.min(1,dt*6);c.h0=c.rumbo-Math.atan2(c.ls,Math.max(c.v,8));
  }
  choques(){const c=this.yo;if(c.box)return;const p=this.p;for(const a of this.autos){if(a===c||a.box)continue;let d=a.s-c.s;if(d>p.L/2)d-=p.L;if(d<-p.L/2)d+=p.L;const o=a.off-c.off;
    if(Math.abs(d)<5.2&&Math.abs(o)<1.9){const rel=Math.abs(a.v-c.v);
     if(Math.abs(d)>3.9&&Math.abs(o)<1.5){const del=d>0?a:c,atr=d>0?c:a;if(atr.v>del.v){const m=(atr.v+del.v)/2;atr.v=m-1.5;del.v=m+1}}
-    else{const e=(1.9-Math.abs(o))*(o>=0?1:-1),j=c.idx;a.off=lim(a.off+e*.6,-HW,HW);c.x+=p.tz[j]*e*.4;c.z-=p.tx[j]*e*.4;c.v*=.998}
+    else{const e=lim((1.9-Math.abs(o))*(o>=0?1:-1)*.5,-.035,.035),j=c.idx;a.off=lim(a.off+e,-HW,HW);c.x+=p.tz[j]*e;c.z-=p.tx[j]*e;c.v*=.998}
     if(rel>7&&this.t-(c.tg||-9)>.8){c.tg=this.t;c.dano=Math.min(1,c.dano+rel/170);a.dano=Math.min(1,a.dano+rel/170);this.ev.push('golpe')}}}}
 }
 if(typeof module!=='undefined')module.exports={Pista,Carrera,auto,agarre,HW};

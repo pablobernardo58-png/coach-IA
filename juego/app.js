@@ -31,7 +31,7 @@ function inicio(){ca=null;sonido(null);$('hud').hidden=true;mundo.garage(EQUIPOS
 function controles(v){ver(`<h2>Controles</h2><div class="g"><div><h3>Teclado</h3>${tabla(['Acción','Tecla'],[['Acelerar y frenar','W y S, o flechas'],['Doblar','A y D, o flechas'],['Energía extra','Espacio'],['Pedir boxes','B'],['Goma para la parada','G'],['Cámara','C'],['Mirar atrás','V'],['Volver a la pista','R'],['Pausa','Esc']].map(c=>({c})))}</div><div><h3>Joystick</h3>${tabla(['Acción','Botón'],[['Acelerar y frenar','Gatillos'],['Doblar','Palanca izquierda'],['Energía extra','A o cruz'],['Pedir boxes','X o cuadrado'],['Goma para la parada','B o círculo'],['Cámara','Y o triángulo'],['Pausa','Start']].map(c=>({c})))}</div><div><h3>Celular</h3><p>Deslizá el círculo de la izquierda para doblar. Gas, freno, energía y boxes van a la derecha. Cada toque en Boxes cambia la goma pedida y, al final, cancela.</p></div></div><div class="f"><button class="p" id="v">Volver</button></div>`);clic('v',v)}
 
 function ajustes(v){const a=G.aj,sn=[[1,'Sí'],[0,'No']];ver(`<h2>Ajustes</h2><div class="g">
- <div><h3>Gráficos</h3>${op('x1',[[0,'Liviano'],[1,'Medio'],[2,'Alto']],a.cal)}<p>Con Alto, una notebook sin placa dedicada puede quedarse corta.</p></div><div><h3>Sonido</h3>${op('x2',[[0,'Apagado'],[.3,'Bajo'],[.6,'Medio'],[1,'Fuerte']],a.vol)}</div>
+ <div><h3>Gráficos</h3>${op('x1',[[0,'Liviano'],[1,'Medio'],[2,'Alto'],[3,'Ultra']],a.cal)}<p>Alto suma sombras de contacto y más detalle. Ultra pide placa de video dedicada. El cambio completo se ve en la próxima sesión.</p></div><div><h3>Sonido</h3>${op('x2',[[0,'Apagado'],[.3,'Bajo'],[.6,'Medio'],[1,'Fuerte']],a.vol)}</div>
  <div><h3>Freno asistido</h3>${op('x3',sn,+a.freno)}</div><div><h3>Control de tracción</h3>${op('x4',sn,+a.tc)}</div><div><h3>Frenos antibloqueo</h3>${op('x5',sn,+a.abs)}</div><div><h3>Línea de carrera</h3>${op('x6',sn,+a.linea)}</div><div><h3>Acelerador automático</h3>${op('x7',sn,+a.autogas)}</div><div><h3>Sensibilidad del volante</h3>${op('x8',[[.75,'Suave'],[1,'Normal'],[1.3,'Rápida']],a.sens)}</div></div><div class="f"><button class="p" id="v">Listo</button></div>`);
  eligeOp('x1',x=>{a.cal=+x;mundo.calidad(a.cal)});eligeOp('x2',x=>a.vol=+x);for(const [i,k] of[['x3','freno'],['x4','tc'],['x5','abs'],['x6','linea'],['x7','autogas']])eligeOp(i,x=>a[k]=!!+x);eligeOp('x8',x=>a.sens=+x);
  clic('v',()=>{guardar();if(ca){ca.o.ayudaFreno=a.freno;ca.o.tc=a.tc;ca.o.abs=a.abs}v()})}
@@ -135,9 +135,9 @@ let ant=0,len=0;
 function cuadro(t){requestAnimationFrame(cuadro);const dt=Math.min(.1,(t-ant)/1000||0);ant=t;
  if(!ca||pant!=='pista'&&!pausa&&!finT){if(mundo.modo==='garage'&&!menu.classList.contains('solido'))mundo.pintarGarage(matchMedia('(prefers-reduced-motion:reduce)').matches?0:t/1000);return}
  if(pausa||finT<0)return;const c=VERTICE.piloto?VERTICE.piloto(ca):leer(dt);acu+=dt;let n=0;while(acu>=1/120&&n++<12){ca.paso(1/120,c);acu-=1/120}
- eventos();mundo.pintar(ca,dt,G.aj.linea);tablero();sonido(ca.yo);
- // baja la resolución si el equipo no llega
- if(dt>.028)len++;else len=Math.max(0,len-.5);if(len>50&&mundo.dpr>.6){len=0;mundo.dpr=Math.max(.6,mundo.dpr*.85);mundo.tam()}
+ // la resolución se ajusta antes de dibujar: cambiarla después borra el cuadro y se ve un destello
+ if(dt>.03&&dt<.099)len++;else len=Math.max(0,len-1);if(len>90&&mundo.dpr>.7){len=0;mundo.dpr=Math.max(.7,mundo.dpr*.88);mundo.tam()}
+ eventos();mundo.pintar(ca,dt,G.aj.linea,ca.estado==='luces'?0:Math.min(acu,1/120));tablero();sonido(ca.yo);
  if(ca.fin){if(!finT)msj(ca.o.modo==='carrera'?'Bandera a cuadros':'Fin de la clasificación',3000);finT+=dt;if(finT>(ca.o.modo==='carrera'?4.5:2)){finT=-1;sonido(null);$('hud').hidden=true;ca.ordenar();ca.fin=[...ca.orden];ca.ses.fin(ca);finT=0;pant='fin'}}}
 addEventListener('resize',()=>mundo.tam());
 window.VERTICE={get ca(){return ca},get G(){return G},mundo,arrancar,ct};
