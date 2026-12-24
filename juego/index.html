@@ -45,6 +45,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:5px 8px;t
 #carga{position:fixed;inset:0;display:grid;place-content:center;background:var(--vino);font:800 34px var(--T);color:#fff}
 @media(max-height:480px){#menu:not(.solido) .in{width:min(600px,56vw)}#menu:not(.solido) h1{font-size:72px}#menu .f button{padding:8px 16px;font-size:17px}#menu .f button.p{font-size:22px;padding:9px 22px}#lista .r{height:18px;font-size:13px}#lista{width:146px}#bc{left:calc(170px + env(safe-area-inset-left))}#bp{left:calc(230px + env(safe-area-inset-left))}#br{left:calc(170px + env(safe-area-inset-left))}.tactil #mapa{display:none}#menu .in{gap:10px}}
 @media(max-aspect-ratio:1/1){#menu:not(.solido){background:linear-gradient(0deg,#0b0f14f2 35%,#0b0f1499 55%,#0b0f1400 72%)}#menu .f button{padding:8px 16px}#menu .in{width:100%;justify-content:flex-end}#menu.solido .in{justify-content:flex-start}.tactil #tab{top:158px;left:12px;transform:none}#vol{width:44vw}#bg,#be{width:22vw}#bf,#bb{width:22vw;right:calc(22vw + 20px)}#lista{width:136px}.tactil #rad{top:294px;max-width:62vw}.tactil #msj{top:282px;max-width:34vw}#bc{left:158px}#bp{left:216px}#br{left:auto;right:12px;top:230px}}
+.tactil.incl #vol{display:none}.tactil.incl #bf{left:calc(12px + env(safe-area-inset-left));right:auto;width:min(34vw,190px);height:130px}.tactil.incl #bb{bottom:14px;height:62px}
+#tac button.avi{background:#e01b2e;border-color:#fff}#tab.avi{box-shadow:0 0 0 3px #e01b2e;background:#7a0f1ae0}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" hidden><div id="lista"></div><div id="tiempos"></div><canvas id="mapa" width="260" height="260"></canvas>

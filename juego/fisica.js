@@ -1,5 +1,5 @@
 // Pista, línea de carrera, perfiles de velocidad, física del jugador e IA. Sin dependencias gráficas.
-const HW=6.5, G=9.81, PIT0=170, PITOFF=HW+7;
+const HW=6.5, G=9.81, PIT0=170, PITOFF=HW+8, PITPASO=HW+3.9, boxDe=e=>(e<4?e+1:e-7)*13; // lugar de cada equipo, frente a su garage
 const lim=(v,a,b)=>v<a?a:v>b?b:v, mezcla=(a,b,t)=>a+(b-a)*t;
 
 class Pista{
@@ -86,11 +86,11 @@ class Carrera{
  ordenar(){this.orden.sort((a,b)=>(a.tf||b.tf)?((a.tf||1e9)-(b.tf||1e9)):this.avance(b)-this.avance(a))}
  desgaste(c,dt,carga){const vida=vidaGoma(c.goma,Math.min(this.o.vueltas,20))*this.p.L*(c.goma==='W'&&this.agua<.3?.4:1);c.uso=Math.min(1.3,c.uso+c.v*dt/vida*(.68+.8*carga))}
  enBox(c,dt){ // recorrido automático de boxes. c.box: 1 entra, 2 parado, 3 sale
-  const L=this.p.L,d=c.s>L/2?c.s-L:c.s;
-  if(c.box===1){c.v+=lim(22-c.v,-42*dt,12*dt);if(d<0)c.v=Math.min(c.v,Math.sqrt(2*20*Math.max(.02,-d)));if(d>-1.2){c.box=2;c.v=0;c.tb=c.box0=c.yo?c.box0:c.box0}}
-  else if(c.box===2){c.v=0;c.tb-=dt;if(c.tb<=0){c.box=3;c.goma=c.prox||(this.agua>.4||(this.agua0>.4)?'W':gomaPara(this.o.vueltas-c.vueltas,this.o.vueltas));c.uso=0;c.dano=0;c.paradas++;if(c.yo){this.ev.push('listo');this.ideal=this.p.perfil({...c,mu:c.mu*agarre(c.goma,0,this.agua)})}else this.perfilar(c)}}
+  const L=this.p.L,d=c.s>L/2?c.s-L:c.s,D=d-boxDe(c.e);
+  if(c.box===1){c.v+=lim(22-c.v,-42*dt,12*dt);if(D<0)c.v=Math.min(c.v,Math.sqrt(2*20*Math.max(.02,-D)));if(D>-.3){c.box=2;c.v=0;c.tb=c.box0;c.sig=this.agua>.4||this.agua0>.4?'W':gomaPara(this.o.vueltas-c.vueltas,this.o.vueltas)}}
+  else if(c.box===2){c.v=0;c.tb-=dt;if(c.tb<=0){c.box=3;c.goma=c.prox||c.sig;c.uso=0;c.dano=0;c.paradas++;if(c.yo){this.ev.push('listo');this.ideal=this.p.perfil({...c,mu:c.mu*agarre(c.goma,0,this.agua)})}else this.perfilar(c)}}
   else{c.v+=lim(22-c.v,-30*dt,11*dt);if(d>PIT0-25){c.box=0;c.pide=false}}
-  const meta=c.box===3&&d>PIT0-60?HW-2:PITOFF;c.off+=lim(meta-c.off,-7*dt,7*dt);c.s+=c.v*dt;if(c.s>=L){c.s-=L;this.vuelta(c)}this.ubicar(c);c.gas=.3;c.fre=0;c.vol=0;
+  const meta=c.box===3&&d>PIT0-60?HW-2:c.box===3?(D<3?PITOFF:PITPASO):D>-26?PITOFF:PITPASO;c.off+=lim(meta-c.off,-7*dt,7*dt);c.s+=c.v*dt;if(c.s>=L){c.s-=L;this.vuelta(c)}this.ubicar(c);c.gas=.3;c.fre=0;c.vol=0;
  }
  entraBox(c){if(c.pide&&!c.box&&this.o.modo==='carrera'&&c.vueltas>=0&&c.vueltas<this.o.vueltas-0&&c.s>this.p.L-PIT0&&c.s<this.p.L-90){c.box=1;c.box0=(c.yo?auto(0,c.mej).box:2.9)+Math.random()*.5+c.dano*3}}
  paso(dt,ctl){
